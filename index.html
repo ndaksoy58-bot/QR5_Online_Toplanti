@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QR 5 – Online Toplantı Adabı</title>
+  <style>
+    :root { --bg:#0b1220; --card:#121b2f; --text:#e8eefc; --muted:#b8c3e6; --ok:#3ddc97; --bad:#ff5c7a; --line:#243255; }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #16244a 0%, var(--bg) 45%, #070b14 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:18px}
+    .top{display:flex; gap:12px; align-items:stretch; flex-wrap:wrap}
+    .badge{
+      background: linear-gradient(180deg,#1a2750,#121b2f);
+      border:1px solid var(--line);
+      padding:12px 14px; border-radius:14px; flex:1; min-width:280px;
+    }
+    .badge h1{font-size:18px;margin:0 0 6px}
+    .badge p{margin:0;color:var(--muted);line-height:1.4}
+    .gold{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius:999px; border:1px solid var(--line);
+      background:rgba(255,255,255,.03); color:var(--muted); font-size:13px;
+    }
+    .btn{
+      cursor:pointer; border:1px solid var(--line); background:#0f1730; color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:600;
+    }
+    .btn:hover{filter:brightness(1.08)}
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+    .main{
+      margin-top:12px; background:linear-gradient(180deg,#121b2f,#0e1528);
+      border:1px solid var(--line); border-radius:16px; padding:16px;
+    }
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1; min-width:320px}
+    .card{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:14px; padding:14px;
+    }
+    .title{font-size:15px; margin:0 0 8px; color:#d7e2ff}
+    .muted{color:var(--muted)}
+    .hr{height:1px;background:var(--line); margin:12px 0}
+    .qblock{margin-top:10px; padding:12px; border-radius:14px; border:1px solid var(--line); background:#0f1730}
+    .qhead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .qnum{font-weight:800}
+    .q{font-size:17px; margin:10px 0 12px; line-height:1.35}
+    .choices{display:grid; grid-template-columns:1fr; gap:10px}
+    @media(min-width:760px){ .choices{grid-template-columns:1fr 1fr;} }
+    .choice{
+      text-align:left; padding:12px; border-radius:14px;
+      border:1px solid var(--line); background:#0b1220; color:var(--text);
+      font-weight:650; cursor:pointer;
+    }
+    .choice:hover{filter:brightness(1.08)}
+    .choice:disabled{opacity:.6; cursor:not-allowed}
+    .feedback{
+      margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+    }
+    .ok{border-color: rgba(61,220,151,.45); background: rgba(61,220,151,.08)}
+    .bad{border-color: rgba(255,92,122,.45); background: rgba(255,92,122,.08)}
+    .statusLine{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-top:10px;
+    }
+    .foot{margin-top:10px; color:var(--muted); font-size:12.5px; line-height:1.45;}
+    .mini{
+      margin-top:10px; padding:10px 12px; border-radius:12px;
+      border:1px dashed rgba(184,195,230,.35);
+      background:rgba(255,255,255,.02);
+      color:var(--muted);
+      font-size:13px; line-height:1.5;
+    }
+    .checklist{margin:8px 0 0; padding-left:18px}
+    .checklist li{margin:4px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <section class="badge">
+        <h1>QR 5 – Online Toplantı Adabı</h1>
+        <p>
+          Bu sayfada online toplantı adabı ile ilgili soru havuzundan <b>rastgele 2 soru</b> gelir.
+          İki soru cevaplandıktan sonra yeni soru gelmez.
+        </p>
+      </section>
+
+      <section class="badge gold" aria-label="Altın sayacı">
+        <div>
+          <div class="pill" title="Bu cihazdaki toplam altın (localStorage)">
+            🪙 Toplam Altın: <strong id="goldTotal">0</strong>
+          </div>
+          <div class="muted" style="margin-top:6px;font-size:12.5px;">
+            Doğru: <b>+2</b> • Yanlış: <b>-1</b>
+          </div>
+        </div>
+        <button class="btn" id="resetGoldBtn" type="button" title="Bu cihazdaki altınları sıfırlar">Altını Sıfırla</button>
+      </section>
+    </div>
+
+    <main class="main">
+      <div class="row">
+        <div class="col">
+          <div class="card" aria-label="Kısa bilgi">
+            <p class="title">📘 Kısa Bilgi</p>
+            <p class="muted" style="margin:0; line-height:1.55;">
+              Online toplantılarda <b>zamanında katılım</b>, <b>mikrofon kontrolü</b> ve <b>saygılı iletişim</b> önemlidir.
+              Gereksiz gürültü yapmamak, konuşurken söz istemek ve toplantıyı izinsiz kaydetmemek dijital adabın parçasıdır.
+            </p>
+
+            <div class="mini">
+              <b>Toplantı öncesi 4 adım:</b>
+              <ul class="checklist">
+                <li><b>Ses:</b> Mikrofon kapalı başla, konuşunca aç.</li>
+                <li><b>Görüntü:</b> Kamera arkanı düzenle (mahremiyet).</li>
+                <li><b>Zaman:</b> 1–2 dk erken bağlan.</li>
+                <li><b>Saygı:</b> Söz kesme, chat’i uygun kullan.</li>
+              </ul>
+            </div>
+
+            <div class="hr"></div>
+            <div class="pill">🔊 İpucu: Soruları sırayla yüksek sesle okuyun.</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card" aria-label="Soru alanı">
+            <p class="title">❓ Soru Bölümü (2 Soru)</p>
+
+            <!-- SORU 1 -->
+            <section class="qblock" id="q1Block" aria-label="Soru 1">
+              <div class="qhead">
+                <div class="qnum">Soru 1</div>
+                <div class="pill" id="q1State">Bekliyor</div>
+              </div>
+              <div class="q" id="q1Text">Yükleniyor…</div>
+              <div class="choices" id="q1Choices" role="group" aria-label="Soru 1 seçenekleri"></div>
+              <div class="feedback" id="q1Feedback" style="display:none;"></div>
+            </section>
+
+            <!-- SORU 2 -->
+            <section class="qblock" id="q2Block" aria-label="Soru 2">
+              <div class="qhead">
+                <div class="qnum">Soru 2</div>
+                <div class="pill" id="q2State">Bekliyor</div>
+              </div>
+              <div class="q" id="q2Text">Yükleniyor…</div>
+              <div class="choices" id="q2Choices" role="group" aria-label="Soru 2 seçenekleri"></div>
+              <div class="feedback" id="q2Feedback" style="display:none;"></div>
+            </section>
+
+            <div class="statusLine">
+              <div class="pill" id="progressPill">📌 İlerleme: 0 / 2 cevaplandı</div>
+              <button class="btn" id="restartBtn" type="button" title="Bu sayfa için iki soruyu yeniden seçer (puanları sıfırlamaz)">
+                İki Soruyu Yeniden Seç
+              </button>
+            </div>
+
+            <p class="foot">
+              Not: Bu QR için toplam <b>2 soru</b> cevaplanır. İkisi de cevaplanınca sayfa kilitlenir.
+              “İki Soruyu Yeniden Seç” yalnızca öğretmen yönlendirmesiyle kullanılmalıdır.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  // =========================
+  // 1) PUAN AYARLARI
+  // =========================
+  const SCORE_CORRECT = 2;
+  const SCORE_WRONG = -1;
+
+  // Toplam altın bu cihazda saklanır
+  const STORAGE_KEY = "digital_etiket_gold_total_v1";
+
+  // =========================
+  // 2) SORU HAVUZU (4 SORU)
+  // =========================
+  const QUESTION_POOL = [
+    {
+      text: "Online toplantıda konuşmuyorken mikrofon için en doğru davranış hangisi?",
+      choices: {
+        A: "Sürekli açık tutarım",
+        B: "Kapalı tutarım, konuşunca açarım",
+        C: "Mikrofonun ne olduğu önemli değil",
+        D: "Herkes konuşurken ben de açarım"
+      },
+      correct: "B",
+      explanation: "Mikrofonu kapalı tutmak gürültüyü azaltır; söz alınca açmak toplantı adabıdır."
+    },
+    {
+      text: "Toplantıyı izinsiz kaydetmek veya ekran görüntüsü almak hakkında en doğru ifade hangisidir?",
+      choices: {
+        A: "Normaldir, kimse fark etmez",
+        B: "Sadece eğlence için yapılabilir",
+        C: "Yanlıştır, izin ve mahremiyet gerektirir",
+        D: "İsteyen istediğini yapar"
+      },
+      correct: "C",
+      explanation: "Kayıt/screenshot mahremiyet içerir; önceden izin almak sorumluluktur."
+    },
+    {
+      text: "Toplantıya katılma zamanı için en uygun seçenek hangisidir?",
+      choices: {
+        A: "Geç kalmak sorun değil",
+        B: "Tam saatinde tıklayıp bağlanmak",
+        C: "1–2 dakika önce bağlanıp kontrol etmek",
+        D: "Toplantı bitmeye yakın girmek"
+      },
+      correct: "C",
+      explanation: "Erken bağlanmak bağlantı/ses kontrolü sağlar ve saygı gösterir."
+    },
+    {
+      text: "Toplantıda birine söz vermek/konuşmak için en uygun davranış hangisidir?",
+      choices: {
+        A: "Söz keserim, acelem var",
+        B: "Yüksek sesle konuşurum",
+        C: "Söz isteyip sıramı beklerim",
+        D: "Chat’e sürekli alaycı yazılar yazarım"
+      },
+      correct: "C",
+      explanation: "Söz istemek ve sırayla konuşmak iletişimi düzenli ve saygılı yapar."
+    }
+  ];
+
+  // =========================
+  // 3) ELEMENTLER
+  // =========================
+  const goldTotalEl = document.getElementById("goldTotal");
+  const resetGoldBtn = document.getElementById("resetGoldBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const progressPill = document.getElementById("progressPill");
+
+  // Soru 1
+  const q1Text = document.getElementById("q1Text");
+  const q1Choices = document.getElementById("q1Choices");
+  const q1Feedback = document.getElementById("q1Feedback");
+  const q1State = document.getElementById("q1State");
+
+  // Soru 2
+  const q2Text = document.getElementById("q2Text");
+  const q2Choices = document.getElementById("q2Choices");
+  const q2Feedback = document.getElementById("q2Feedback");
+  const q2State = document.getElementById("q2State");
+
+  // =========================
+  // 4) ALTIN (localStorage)
+  // =========================
+  function getGold() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const val = Number(raw);
+    return Number.isFinite(val) ? val : 0;
+  }
+  function setGold(val) {
+    localStorage.setItem(STORAGE_KEY, String(val));
+    goldTotalEl.textContent = String(val);
+  }
+  function addGold(delta) {
+    setGold(getGold() + delta);
+  }
+
+  // =========================
+  // 5) 2 SORU SEÇ (TEKRARSIZ)
+  // =========================
+  function pickTwoDistinctQuestions() {
+    const copy = QUESTION_POOL.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return [copy[0], copy[1]];
+  }
+
+  // =========================
+  // 6) DURUM
+  // =========================
+  let qSet = [];
+  let answeredCount = 0;
+  const answeredMap = { 1:false, 2:false };
+
+  function updateProgress() {
+    progressPill.textContent = `📌 İlerleme: ${answeredCount} / 2 cevaplandı`;
+    restartBtn.disabled = (answeredCount < 2);
+  }
+
+  function setStatePill(which, text, kind) {
+    const el = which === 1 ? q1State : q2State;
+    el.textContent = text;
+    el.style.borderColor =
+      kind === "ok" ? "rgba(61,220,151,.55)" :
+      kind === "bad" ? "rgba(255,92,122,.55)" :
+      "var(--line)";
+  }
+
+  function clearBlock(which) {
+    const textEl = which === 1 ? q1Text : q2Text;
+    const choicesEl = which === 1 ? q1Choices : q2Choices;
+    const fbEl = which === 1 ? q1Feedback : q2Feedback;
+
+    textEl.textContent = "Yükleniyor…";
+    choicesEl.innerHTML = "";
+    fbEl.style.display = "none";
+    fbEl.className = "feedback";
+    fbEl.innerHTML = "";
+    setStatePill(which, "Bekliyor", "wait");
+  }
+
+  function lockChoices(choicesEl) {
+    [...choicesEl.querySelectorAll("button")].forEach(b => b.disabled = true);
+  }
+
+  function renderQuestionBlock(which, q) {
+    const textEl = which === 1 ? q1Text : q2Text;
+    const choicesEl = which === 1 ? q1Choices : q2Choices;
+    const fbEl = which === 1 ? q1Feedback : q2Feedback;
+
+    textEl.textContent = q.text;
+    choicesEl.innerHTML = "";
+
+    ["A","B","C","D"].forEach(letter => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.dataset.choice = letter;
+      btn.textContent = `${letter}) ${q.choices[letter]}`;
+
+      btn.addEventListener("click", () => {
+        if (answeredMap[which]) return;
+        answeredMap[which] = true;
+        answeredCount += 1;
+
+        const isCorrect = (letter === q.correct);
+        lockChoices(choicesEl);
+
+        addGold(isCorrect ? SCORE_CORRECT : SCORE_WRONG);
+
+        fbEl.style.display = "block";
+        fbEl.classList.add(isCorrect ? "ok" : "bad");
+        fbEl.innerHTML = `
+          <div><b>${isCorrect ? "✅ Doğru!" : "❌ Yanlış!"}</b>
+            ${isCorrect ? `+${SCORE_CORRECT}` : `${SCORE_WRONG}`} Altın
+          </div>
+          <div class="muted" style="margin-top:6px;">
+            Senin cevabın: <b>${letter}</b> • Doğru cevap: <b>${q.correct}</b>
+          </div>
+          <div style="margin-top:8px;">
+            <span class="muted">Gerekçe:</span> ${q.explanation}
+          </div>
+        `;
+
+        setStatePill(which, "Cevaplandı", isCorrect ? "ok" : "bad");
+        updateProgress();
+      });
+
+      choicesEl.appendChild(btn);
+    });
+
+    setStatePill(which, "Cevapla", "wait");
+  }
+
+  function initTwoQuestions() {
+    answeredCount = 0;
+    answeredMap[1] = false;
+    answeredMap[2] = false;
+
+    clearBlock(1);
+    clearBlock(2);
+
+    qSet = pickTwoDistinctQuestions();
+    renderQuestionBlock(1, qSet[0]);
+    renderQuestionBlock(2, qSet[1]);
+
+    restartBtn.disabled = true;
+    updateProgress();
+  }
+
+  // =========================
+  // 7) OLAYLAR
+  // =========================
+  resetGoldBtn.addEventListener("click", () => setGold(0));
+  restartBtn.addEventListener("click", () => initTwoQuestions());
+
+  // =========================
+  // 8) BAŞLAT
+  // =========================
+  setGold(getGold());
+  initTwoQuestions();
+})();
+</script>
+</body>
+</html>
